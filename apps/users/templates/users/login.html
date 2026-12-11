@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% load django_bootstrap5 %}
+
+{% block title %}Iniciar sesión | POS{% endblock %}
+
+{% block content %}
+    <div class="row justify-content-center align-items-center py-4 py-lg-5">
+        <div class="col-sm-10 col-md-7 col-lg-5 col-xl-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4 p-lg-5">
+                    <div class="text-center mb-4">
+                        <div class="brand-mark mx-auto mb-3">POS</div>
+                        <h1 class="h4 mb-1">Iniciar sesión</h1>
+                        <p class="text-body-secondary mb-0">Accede con tu correo y contraseña.</p>
+                    </div>
+
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+                        {% bootstrap_form_errors form %}
+                        {% bootstrap_form form %}
+                        {% if next %}
+                            <input type="hidden" name="next" value="{{ next }}">
+                        {% endif %}
+                        <div class="d-grid mt-4">
+                            <button type="submit" class="btn btn-primary btn-lg">Ingresar</button>
+                        </div>
+                    </form>
+
+                    <div class="text-center mt-3">
+                        <a href="{% url 'users:password_reset' %}" class="small text-decoration-none">
+                            ¿Olvidaste tu contraseña?
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

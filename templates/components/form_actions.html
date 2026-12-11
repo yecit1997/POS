@@ -1,0 +1,6 @@
+<div class="d-flex flex-wrap justify-content-end gap-2 mt-4">
+    {% if cancel_url %}
+        <a href="{{ cancel_url }}" class="btn btn-outline-secondary">Cancelar</a>
+    {% endif %}
+    <button type="submit" class="btn btn-primary">{{ submit_label|default:"Guardar" }}</button>
+</div>

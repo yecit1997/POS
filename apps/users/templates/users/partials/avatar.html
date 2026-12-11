@@ -1,0 +1,8 @@
+{% if usuario.foto %}
+    <img src="{{ usuario.foto.url }}" alt="{{ usuario.nombre_completo }}"
+         class="{{ size|default:'avatar' }} avatar-img">
+{% else %}
+    <span class="{{ size|default:'avatar' }} avatar-initials" aria-hidden="true">
+        {{ usuario.nombre|first|upper }}{{ usuario.apellido|first|upper }}
+    </span>
+{% endif %}

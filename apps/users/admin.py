@@ -31,6 +31,8 @@ class UsuarioAdmin(UserAdmin):
         "documento_identidad",
     )
     readonly_fields = ("last_login", "creado_en", "actualizado_en")
+    date_hierarchy = "creado_en"
+    filter_horizontal = ("groups", "user_permissions")
 
     fieldsets = (
         (None, {"fields": ("correo", "password")}),
@@ -58,6 +60,15 @@ class UsuarioAdmin(UserAdmin):
                     "sucursal",
                     "debe_cambiar_password",
                     "notas",
+                )
+            },
+        ),
+        (
+            "Baja",
+            {
+                "fields": (
+                    "fecha_baja",
+                    "motivo_baja",
                 )
             },
         ),

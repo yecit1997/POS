@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+
+{% block title %}Página no encontrada | POS{% endblock %}
+
+{% block content %}
+    <div class="text-center py-5">
+        <p class="display-4 fw-bold text-body-tertiary mb-2">404</p>
+        <h1 class="h3">Página no encontrada</h1>
+        <p class="text-body-secondary">La dirección que buscas no existe o fue movida.</p>
+        <a href="{% url 'users:perfil' %}" class="btn btn-primary">Volver al inicio</a>
+    </div>
+{% endblock %}

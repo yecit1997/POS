@@ -2,4 +2,6 @@ from django.apps import AppConfig
 
 
 class ProductConfig(AppConfig):
-    name = 'apps.product'
+    default_auto_field = "django.db.models.BigAutoField"
+    name = "apps.product"
+    verbose_name = "Productos"

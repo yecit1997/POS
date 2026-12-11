@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% load django_bootstrap5 %}
+
+{% block title %}{% if object %}Editar usuario{% else %}Nuevo usuario{% endif %} | POS{% endblock %}
+
+{% block content %}
+    {% if object %}
+        {% url 'users:detail' object.pk as cancel_url %}
+        {% include "components/page_header.html" with title="Editar usuario" subtitle=object.nombre_completo %}
+    {% else %}
+        {% url 'users:list' as cancel_url %}
+        {% include "components/page_header.html" with title="Nuevo usuario" subtitle="Registra un usuario y define su rol y estado inicial." %}
+    {% endif %}
+
+    <div class="row justify-content-center">
+        <div class="col-lg-9 col-xl-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <form method="post" enctype="multipart/form-data" novalidate>
+                        {% csrf_token %}
+                        {% bootstrap_form_errors form %}
+                        {% bootstrap_form form %}
+                        {% include "components/form_actions.html" with cancel_url=cancel_url submit_label=submit_label %}
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

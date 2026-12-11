@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% load django_bootstrap5 %}
+
+{% block title %}Dar de baja a {{ usuario.nombre_completo }} | POS{% endblock %}
+
+{% block content %}
+    {% include "components/page_header.html" with title="Dar de baja al usuario" subtitle="El historial del usuario se conserva; solo se desactiva su acceso." %}
+
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <div class="card border-danger shadow-sm">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-center gap-3">
+                        {% include "users/partials/avatar.html" with usuario=usuario size="avatar-lg" %}
+                        <div>
+                            <h2 class="h5 mb-1">{{ usuario.nombre_completo }}</h2>
+                            <p class="text-body-secondary mb-0">{{ usuario.correo }}</p>
+                        </div>
+                    </div>
+
+                    {% if usuario.estado == "inactivo" %}
+                        <div class="alert alert-info mt-4 mb-0" role="alert">
+                            Este usuario ya está dado de baja. Puedes actualizar el motivo si lo necesitas.
+                        </div>
+                    {% else %}
+                        <p class="mt-4 mb-0">
+                            Al dar de baja al usuario, su estado cambiará a <strong>inactivo</strong> y no
+                            podrá iniciar sesión. La cuenta y su historial no se eliminan.
+                        </p>
+                    {% endif %}
+
+                    <form method="post" class="mt-4" novalidate>
+                        {% csrf_token %}
+                        {% bootstrap_form form %}
+                        <div class="d-flex flex-wrap justify-content-end gap-2 mt-4">
+                            <a href="{% url 'users:detail' usuario.pk %}" class="btn btn-outline-secondary">Cancelar</a>
+                            <button type="submit" class="btn btn-danger">Confirmar baja</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

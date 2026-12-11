@@ -1,0 +1,9 @@
+{% if usuario.estado == "activo" %}
+    <span class="badge text-bg-success">{{ usuario.get_estado_display }}</span>
+{% elif usuario.estado == "inactivo" %}
+    <span class="badge text-bg-secondary">{{ usuario.get_estado_display }}</span>
+{% elif usuario.estado == "suspendido" %}
+    <span class="badge text-bg-warning text-dark">{{ usuario.get_estado_display }}</span>
+{% else %}
+    <span class="badge text-bg-danger">{{ usuario.get_estado_display }}</span>
+{% endif %}

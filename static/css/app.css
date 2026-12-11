@@ -1,0 +1,83 @@
+:root {
+    --pos-avatar-size: 2.5rem;
+    --pos-avatar-lg-size: 4rem;
+    --pos-avatar-xl-size: 6rem;
+}
+
+body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+.card {
+    border-radius: 0.75rem;
+}
+
+.table > :not(caption) > * > * {
+    vertical-align: middle;
+}
+
+.avatar,
+.avatar-lg,
+.avatar-xl {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    font-weight: 700;
+    line-height: 1;
+    overflow: hidden;
+}
+
+.avatar {
+    width: var(--pos-avatar-size);
+    height: var(--pos-avatar-size);
+    font-size: 0.9rem;
+}
+
+.avatar-lg {
+    width: var(--pos-avatar-lg-size);
+    height: var(--pos-avatar-lg-size);
+    font-size: 1.25rem;
+}
+
+.avatar-xl {
+    width: var(--pos-avatar-xl-size);
+    height: var(--pos-avatar-xl-size);
+    font-size: 1.75rem;
+}
+
+.avatar-img {
+    object-fit: cover;
+}
+
+.avatar-initials {
+    background-color: var(--bs-primary);
+    color: #fff;
+}
+
+.brand-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: 1rem;
+    background-color: var(--bs-dark);
+    color: #fff;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+}
+
+.form-control,
+.form-select {
+    border-radius: 0.5rem;
+}
+
+.btn {
+    border-radius: 0.5rem;
+}
+
+.table thead th {
+    white-space: nowrap;
+}

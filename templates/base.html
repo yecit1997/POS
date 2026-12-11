@@ -1,0 +1,31 @@
+{% load static django_bootstrap5 %}
+<!doctype html>
+<html lang="es" class="h-100">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Sistema de punto de venta">
+    <title>{% block title %}POS{% endblock %}</title>
+    {% bootstrap_css %}
+    <link rel="stylesheet" href="{% static 'css/app.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="d-flex flex-column min-vh-100 bg-body-tertiary">
+    {% include "components/navbar.html" %}
+
+    <main class="container py-4 flex-grow-1">
+        {% include "components/messages.html" %}
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="border-top bg-white py-3 mt-auto">
+        <div class="container d-flex flex-column flex-sm-row justify-content-between gap-2 small text-body-secondary">
+            <span>&copy; {% now "Y" %} POS</span>
+            <span>Sistema de punto de venta</span>
+        </div>
+    </footer>
+
+    {% bootstrap_javascript %}
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

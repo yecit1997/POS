@@ -1,0 +1,8 @@
+<div class="text-center py-5">
+    <div class="display-5 text-body-tertiary mb-3">&empty;</div>
+    <h2 class="h5">{{ title|default:"Sin resultados" }}</h2>
+    <p class="text-body-secondary mb-3">{{ message|default:"No hay información para mostrar." }}</p>
+    {% if action_url %}
+        <a href="{{ action_url }}" class="btn btn-primary">{{ action_label|default:"Crear" }}</a>
+    {% endif %}
+</div>

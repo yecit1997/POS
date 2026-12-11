@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+
+{% block title %}{{ usuario.nombre_completo }} | POS{% endblock %}
+
+{% block content %}
+    {% if es_perfil %}
+        {% include "components/page_header.html" with title="Mi perfil" subtitle="Información de tu cuenta y datos de contacto." %}
+    {% else %}
+        {% url 'users:update' usuario.pk as edit_url %}
+        {% include "components/page_header.html" with title=usuario.nombre_completo subtitle=usuario.correo action_url=edit_url action_label="Editar usuario" %}
+    {% endif %}
+
+    <div class="row g-4">
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body text-center p-4">
+                    {% include "users/partials/avatar.html" with usuario=usuario size="avatar-xl" %}
+                    <h2 class="h5 mt-3 mb-1">{{ usuario.nombre_completo }}</h2>
+                    <p class="text-body-secondary mb-3">{{ usuario.correo }}</p>
+                    <div class="d-flex flex-wrap justify-content-center gap-2">
+                        {% include "users/partials/rol_badge.html" with usuario=usuario %}
+                        {% include "users/partials/estado_badge.html" with usuario=usuario %}
+                    </div>
+                    {% if usuario.debe_cambiar_password %}
+                        <div class="alert alert-warning small mt-3 mb-0 py-2" role="alert">
+                            Este usuario debe cambiar su contraseña.
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-white py-3">
+                    <h2 class="h6 mb-0">Información del usuario</h2>
+                </div>
+                <div class="card-body">
+                    <dl class="row mb-0">
+                        <dt class="col-sm-4 text-body-secondary">Teléfono</dt>
+                        <dd class="col-sm-8">{{ usuario.telefono|default:"—" }}</dd>
+
+                        <dt class="col-sm-4 text-body-secondary">Dirección</dt>
+                        <dd class="col-sm-8">{{ usuario.direccion|default:"—" }}</dd>
+
+                        <dt class="col-sm-4 text-body-secondary">Código de empleado</dt>
+                        <dd class="col-sm-8">{{ usuario.codigo_empleado|default:"—" }}</dd>
+
+                        <dt class="col-sm-4 text-body-secondary">Documento de identidad</dt>
+                        <dd class="col-sm-8">{{ usuario.documento_identidad|default:"—" }}</dd>
+
+                        <dt class="col-sm-4 text-body-secondary">Fecha de ingreso</dt>
+                        <dd class="col-sm-8">{{ usuario.fecha_ingreso|date:"d/m/Y"|default:"—" }}</dd>
+
+                        <dt class="col-sm-4 text-body-secondary">Sucursal</dt>
+                        <dd class="col-sm-8">{{ usuario.sucursal|default:"—" }}</dd>
+
+                        <dt class="col-sm-4 text-body-secondary">Notas</dt>
+                        <dd class="col-sm-8">
+                            {% if usuario.notas %}
+                                {{ usuario.notas|linebreaksbr }}
+                            {% else %}
+                                —
+                            {% endif %}
+                        </dd>
+
+                        <dt class="col-sm-4 text-body-secondary">Creado</dt>
+                        <dd class="col-sm-8">{{ usuario.creado_en|date:"d/m/Y H:i" }}</dd>
+
+                        <dt class="col-sm-4 text-body-secondary">Última actualización</dt>
+                        <dd class="col-sm-8">{{ usuario.actualizado_en|date:"d/m/Y H:i" }}</dd>
+
+                        <dt class="col-sm-4 text-body-secondary">Último acceso</dt>
+                        <dd class="col-sm-8">{{ usuario.last_login|date:"d/m/Y H:i"|default:"Sin acceso" }}</dd>
+
+                        {% if usuario.fecha_baja %}
+                            <dt class="col-sm-4 text-body-secondary">Fecha de baja</dt>
+                            <dd class="col-sm-8">{{ usuario.fecha_baja|date:"d/m/Y H:i" }}</dd>
+
+                            <dt class="col-sm-4 text-body-secondary">Motivo de baja</dt>
+                            <dd class="col-sm-8">
+                                {% if usuario.motivo_baja %}
+                                    {{ usuario.motivo_baja|linebreaksbr }}
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </dd>
+                        {% endif %}
+                    </dl>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-4">
+        {% if es_perfil %}
+            <a href="{% url 'users:password_change' %}" class="btn btn-outline-primary">Cambiar contraseña</a>
+        {% else %}
+            <a href="{% url 'users:list' %}" class="btn btn-outline-secondary">Volver al listado</a>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="{% url 'users:update' usuario.pk %}" class="btn btn-primary">Editar</a>
+                {% if usuario.estado == "activo" and usuario.pk != user.pk %}
+                    <a href="{% url 'users:baja' usuario.pk %}" class="btn btn-outline-danger">Dar de baja</a>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+{% endblock %}

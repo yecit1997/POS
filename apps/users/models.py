@@ -2,7 +2,12 @@ import uuid
 
 from django.contrib.auth.models import AbstractBaseUser, BaseUserManager, PermissionsMixin
 from django.db import models
+from django.db.models.functions import Lower
+from django.urls import reverse
+from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
+
+from .validators import validate_image_size
 
 
 class UsuarioManager(BaseUserManager):
@@ -38,6 +43,14 @@ class UsuarioManager(BaseUserManager):
 
         return self._create_user(correo, password, **extra_fields)
 
+    def activos(self):
+        """Users that can authenticate (``estado`` is the source of truth)."""
+        return self.filter(estado=self.model.Estado.ACTIVO)
+
+    def inactivos(self):
+        """Users that must not authenticate."""
+        return self.exclude(estado=self.model.Estado.ACTIVO)
+
 
 class Usuario(AbstractBaseUser, PermissionsMixin):
     """Custom user model for the POS project."""
@@ -58,7 +71,7 @@ class Usuario(AbstractBaseUser, PermissionsMixin):
 
     id = models.UUIDField(
         primary_key=True,
-        default=uuid.uuid4,
+        default=uuid.uuid7,
         editable=False,
         verbose_name=_("ID"),
     )
@@ -118,6 +131,7 @@ class Usuario(AbstractBaseUser, PermissionsMixin):
         upload_to="usuarios/fotos/",
         null=True,
         blank=True,
+        validators=[validate_image_size],
         verbose_name=_("foto"),
     )
     debe_cambiar_password = models.BooleanField(
@@ -125,6 +139,15 @@ class Usuario(AbstractBaseUser, PermissionsMixin):
         verbose_name=_("debe cambiar la contraseña"),
     )
     notas = models.TextField(blank=True, verbose_name=_("notas"))
+    fecha_baja = models.DateTimeField(
+        null=True,
+        blank=True,
+        verbose_name=_("fecha de baja"),
+    )
+    motivo_baja = models.TextField(
+        blank=True,
+        verbose_name=_("motivo de baja"),
+    )
 
     is_staff = models.BooleanField(
         default=False,
@@ -148,7 +171,17 @@ class Usuario(AbstractBaseUser, PermissionsMixin):
     class Meta:
         verbose_name = _("usuario")
         verbose_name_plural = _("usuarios")
-        ordering = ["apellido", "nombre"]
+        ordering = ["apellido", "nombre", "id"]
+        constraints = [
+            models.UniqueConstraint(
+                Lower("correo"),
+                name="unique_usuario_correo_lower",
+            ),
+        ]
+        indexes = [
+            models.Index(fields=["rol"], name="usuario_rol_idx"),
+            models.Index(fields=["estado"], name="usuario_estado_idx"),
+        ]
 
     def __str__(self):
         return self.nombre_completo or self.correo
@@ -163,6 +196,25 @@ class Usuario(AbstractBaseUser, PermissionsMixin):
     def get_short_name(self):
         return self.nombre
 
+    def get_absolute_url(self):
+        return reverse("users:detail", kwargs={"pk": self.pk})
+
+    @property
+    def puede_gestionar_usuarios(self):
+        """Whether the user can manage other users.
+
+        ``is_staff`` only grants access to Django's admin site; it does not
+        grant user-management rights inside the POS. Authorization here is
+        based on an explicit permission or the administrator business role.
+        This rule is centralized so it can be replaced by Django groups and
+        permissions without changing views or templates.
+        """
+        return (
+            self.is_superuser
+            or self.has_perm("users.change_usuario")
+            or self.rol == self.Rol.ADMINISTRADOR
+        )
+
     @property
     def is_active(self):
         """Allow Django authentication only for active users."""
@@ -171,4 +223,23 @@ class Usuario(AbstractBaseUser, PermissionsMixin):
     def save(self, *args, **kwargs):
         if self.correo:
             self.correo = self.correo.strip().lower()
+
+        if self.estado == self.Estado.ACTIVO:
+            # Reactivating a user clears any previous "baja" information.
+            self.fecha_baja = None
+            self.motivo_baja = ""
+        elif self.estado == self.Estado.INACTIVO:
+            if not self.fecha_baja:
+                self.fecha_baja = timezone.now()
+        else:
+            # Suspended/blocked users are not "baja"; keep that information
+            # reserved for users that have actually been deactivated.
+            self.fecha_baja = None
+            self.motivo_baja = ""
+
+        # Keep the derived fields in sync when callers use ``update_fields``.
+        update_fields = kwargs.get("update_fields")
+        if update_fields is not None:
+            kwargs["update_fields"] = set(update_fields) | {"fecha_baja", "motivo_baja"}
+
         super().save(*args, **kwargs)

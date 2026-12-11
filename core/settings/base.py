@@ -59,6 +59,21 @@ INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
 # Authentication
 # ---------------------------------------------------------------------------
 AUTH_USER_MODEL = "users.Usuario"
+LOGIN_URL = "users:login"
+LOGIN_REDIRECT_URL = "users:perfil"
+LOGOUT_REDIRECT_URL = "users:login"
+
+# Force users with ``debe_cambiar_password=True`` to change it before using
+# the rest of the application. Disabled in development, enabled in production.
+FORCE_PASSWORD_CHANGE = env.bool("FORCE_PASSWORD_CHANGE", default=False)
+
+# POS sessions should not stay open indefinitely on shared terminals.
+SESSION_COOKIE_AGE = env.int("SESSION_COOKIE_AGE", default=60 * 60 * 8)
+
+# Map Django's "error" message tag to Bootstrap's "danger" class.
+MESSAGE_TAGS = {
+    "error": "danger",
+}
 
 # ---------------------------------------------------------------------------
 # Middleware
@@ -69,6 +84,7 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "apps.users.middleware.ForcePasswordChangeMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
@@ -134,20 +150,25 @@ USE_TZ = True
 # ---------------------------------------------------------------------------
 # Static & media files
 # ---------------------------------------------------------------------------
-STATIC_URL = "static/"
+STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 STATICFILES_DIRS = [p for p in [BASE_DIR / "static"] if p.exists()]
 
-MEDIA_URL = "media/"
+MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
 # ---------------------------------------------------------------------------
 # Email
 # ---------------------------------------------------------------------------
-EMAIL_BACKEND = env(
-    "EMAIL_BACKEND",
-    default="django.core.mail.backends.console.EmailBackend",
-)
+# Django 6.1 replaced EMAIL_BACKEND with the MAILERS setting.
+MAILERS = {
+    "default": {
+        "BACKEND": env(
+            "EMAIL_BACKEND",
+            default="django.core.mail.backends.console.EmailBackend",
+        ),
+    },
+}
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="noreply@pos.local")
 
 # ---------------------------------------------------------------------------

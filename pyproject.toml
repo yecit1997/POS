@@ -1,7 +1,7 @@
 [project]
 name = "pos"
 version = "0.1.0"
-description = "Add your description here"
+description = "Sistema de punto de venta (POS) construido con Django."
 readme = "README.md"
 authors = [
     { name = "Yecit Torres Torres", email = "ttorresyecit@gmail.com" }
@@ -13,3 +13,36 @@ dependencies = [
     "django-environ>=0.14.0",
     "pillow>=13.0.0",
 ]
+
+[tool.uv]
+package = false
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "pytest-django>=4.9",
+    "ruff>=0.8",
+    "coverage[toml]>=7.6",
+]
+production = [
+    "gunicorn>=23.0",
+    "psycopg[binary]>=3.2",
+    "whitenoise>=6.8",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py315"
+extend-exclude = ["*/migrations/*"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "DJ"]
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "core.settings.test"
+python_files = ["test_*.py"]
+testpaths = ["apps"]
+
+[tool.coverage.run]
+source = ["apps", "core"]
+omit = ["*/migrations/*", "*/tests/*"]
