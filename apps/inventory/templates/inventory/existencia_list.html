@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block title %}Inventario | POS{% endblock %}
+
+{% block content %}
+    {% url 'inventory:movimiento_create' as create_url %}
+    {% include "components/page_header.html" with title="Inventario" subtitle="Existencias actuales por producto y sucursal." action_url=create_url action_label="Registrar movimiento" %}
+
+    <div class="d-flex flex-wrap gap-2 mb-4">
+        <a href="{% url 'inventory:movimientos' %}" class="btn btn-sm btn-outline-secondary">Kardex de movimientos</a>
+    </div>
+
+    <form method="get" class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+            <div class="row g-3 align-items-end">
+                <div class="col-lg-5">
+                    <label for="q" class="form-label">Buscar</label>
+                    <input type="search" class="form-control" id="q" name="q" value="{{ filtros.q }}"
+                           placeholder="SKU, nombre o código de barras">
+                </div>
+                <div class="col-sm-6 col-lg-3">
+                    <label for="sucursal" class="form-label">Sucursal</label>
+                    <select class="form-select" id="sucursal" name="sucursal">
+                        <option value="">Todas</option>
+                        {% for sucursal in sucursales %}
+                            <option value="{{ sucursal.pk }}" {% if filtros.sucursal == sucursal.pk|stringformat:"s" %}selected{% endif %}>
+                                {{ sucursal.nombre }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-sm-6 col-lg-2">
+                    <div class="form-check mt-4">
+                        <input class="form-check-input" type="checkbox" id="bajo" name="bajo" value="1"
+                               {% if filtros.bajo == "1" %}checked{% endif %}>
+                        <label class="form-check-label" for="bajo">Solo stock bajo</label>
+                    </div>
+                </div>
+                <div class="col-lg-2 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary flex-grow-1">Filtrar</button>
+                    <a href="{% url 'inventory:existencias' %}" class="btn btn-outline-secondary">Limpiar</a>
+                </div>
+            </div>
+        </div>
+    </form>
+
+    {% if existencias %}
+        <div class="card border-0 shadow-sm">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th scope="col">Producto</th>
+                            <th scope="col">Sucursal</th>
+                            <th scope="col" class="text-end">Existencia</th>
+                            <th scope="col" class="text-end">Mínimo</th>
+                            <th scope="col">Estado</th>
+                            <th scope="col">Actualizado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for existencia in existencias %}
+                            <tr>
+                                <td>
+                                    <a href="{% url 'product:detail' existencia.producto.pk %}" class="fw-semibold text-decoration-none">
+                                        {{ existencia.producto.nombre }}
+                                    </a>
+                                    <div class="small text-body-secondary">{{ existencia.producto.sku }}</div>
+                                </td>
+                                <td>{{ existencia.sucursal.nombre }}</td>
+                                <td class="text-end">
+                                    {{ existencia.cantidad|floatformat:3 }}
+                                    {{ existencia.producto.unidad_medida.abreviatura }}
+                                </td>
+                                <td class="text-end">{{ existencia.producto.stock_minimo|floatformat:3 }}</td>
+                                <td>
+                                    {% if existencia.bajo_minimo %}
+                                        <span class="badge text-bg-warning">Stock bajo</span>
+                                    {% else %}
+                                        <span class="badge text-bg-success">Suficiente</span>
+                                    {% endif %}
+                                </td>
+                                <td class="small text-body-secondary">{{ existencia.actualizado_en|date:"d/m/Y H:i" }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% include "components/pagination.html" %}
+    {% else %}
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                {% include "components/empty_state.html" with title="Sin existencias" message="Registra una entrada de inventario para comenzar." action_url=create_url action_label="Registrar movimiento" %}
+            </div>
+        </div>
+    {% endif %}
+{% endblock %}

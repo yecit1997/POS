@@ -7,7 +7,7 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
-from .validators import validate_image_size
+from core.validators import validate_image_size
 
 
 class UsuarioManager(BaseUserManager):
@@ -122,9 +122,12 @@ class Usuario(AbstractBaseUser, PermissionsMixin):
         blank=True,
         verbose_name=_("fecha de ingreso"),
     )
-    sucursal = models.CharField(
-        max_length=120,
+    sucursal = models.ForeignKey(
+        "organization.Sucursal",
+        null=True,
         blank=True,
+        on_delete=models.PROTECT,
+        related_name="usuarios",
         verbose_name=_("sucursal"),
     )
     foto = models.ImageField(
@@ -214,6 +217,63 @@ class Usuario(AbstractBaseUser, PermissionsMixin):
             or self.has_perm("users.change_usuario")
             or self.rol == self.Rol.ADMINISTRADOR
         )
+
+    @property
+    def puede_vender(self):
+        return self.is_superuser or self.rol in {
+            self.Rol.ADMINISTRADOR,
+            self.Rol.GERENTE,
+            self.Rol.SUPERVISOR,
+            self.Rol.CAJERO,
+            self.Rol.VENDEDOR,
+        }
+
+    @property
+    def puede_gestionar_catalogo(self):
+        return self.is_superuser or self.rol in {
+            self.Rol.ADMINISTRADOR,
+            self.Rol.GERENTE,
+            self.Rol.SUPERVISOR,
+            self.Rol.ALMACENISTA,
+        }
+
+    @property
+    def puede_gestionar_inventario(self):
+        return self.is_superuser or self.rol in {
+            self.Rol.ADMINISTRADOR,
+            self.Rol.GERENTE,
+            self.Rol.SUPERVISOR,
+            self.Rol.ALMACENISTA,
+        }
+
+    @property
+    def puede_gestionar_compras(self):
+        return self.is_superuser or self.rol in {
+            self.Rol.ADMINISTRADOR,
+            self.Rol.GERENTE,
+            self.Rol.SUPERVISOR,
+            self.Rol.ALMACENISTA,
+        }
+
+    @property
+    def puede_gestionar_caja(self):
+        return self.is_superuser or self.rol in {
+            self.Rol.ADMINISTRADOR,
+            self.Rol.GERENTE,
+            self.Rol.SUPERVISOR,
+            self.Rol.CAJERO,
+        }
+
+    @property
+    def puede_gestionar_clientes(self):
+        return self.puede_vender
+
+    @property
+    def puede_gestionar_sucursales(self):
+        return self.is_superuser or self.rol in {
+            self.Rol.ADMINISTRADOR,
+            self.Rol.GERENTE,
+        }
 
     @property
     def is_active(self):

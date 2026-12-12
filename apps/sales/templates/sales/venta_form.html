@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+{% load django_bootstrap5 %}
+
+{% block title %}{% if object %}Editar venta{% else %}Nueva venta{% endif %} | POS{% endblock %}
+
+{% block content %}
+    {% if object %}
+        {% url 'sales:detail' object.pk as cancel_url %}
+        {% include "components/page_header.html" with title="Editar venta" subtitle=object.folio %}
+    {% else %}
+        {% url 'sales:list' as cancel_url %}
+        {% include "components/page_header.html" with title="Nueva venta" subtitle="Agrega productos y guarda el borrador para cobrar." %}
+    {% endif %}
+
+    <form method="post">
+        {% csrf_token %}
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body p-4">
+                {% bootstrap_form_errors form %}
+                <div class="row g-3">
+                    <div class="col-md-6">{% bootstrap_field form.sucursal %}</div>
+                    <div class="col-md-6">{% bootstrap_field form.cliente %}</div>
+                    <div class="col-12">{% bootstrap_field form.notas %}</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <h2 class="h6 mb-0">Productos</h2>
+                <span class="small text-body-secondary">Elige el producto y ajusta cantidad, precio o descuento.</span>
+            </div>
+            {{ formset.management_form }}
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th scope="col" style="min-width: 16rem;">Producto</th>
+                            <th scope="col" style="min-width: 8rem;">Cantidad</th>
+                            <th scope="col" style="min-width: 9rem;">Precio</th>
+                            <th scope="col" style="min-width: 8rem;">Descuento</th>
+                            <th scope="col" class="text-end">Importe</th>
+                            <th scope="col" class="text-center">Quitar</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for detalle_form in formset %}
+                            <tr data-detalle-row>
+                                <td>
+                                    {{ detalle_form.id }}
+                                    {{ detalle_form.producto }}
+                                    {% for error in detalle_form.producto.errors %}
+                                        <div class="invalid-feedback d-block">{{ error }}</div>
+                                    {% endfor %}
+                                    {% for error in detalle_form.non_field_errors %}
+                                        <div class="invalid-feedback d-block">{{ error }}</div>
+                                    {% endfor %}
+                                </td>
+                                <td>
+                                    {{ detalle_form.cantidad }}
+                                    {% for error in detalle_form.cantidad.errors %}
+                                        <div class="invalid-feedback d-block">{{ error }}</div>
+                                    {% endfor %}
+                                </td>
+                                <td>
+                                    {{ detalle_form.precio_unitario }}
+                                    {% for error in detalle_form.precio_unitario.errors %}
+                                        <div class="invalid-feedback d-block">{{ error }}</div>
+                                    {% endfor %}
+                                </td>
+                                <td>
+                                    {{ detalle_form.descuento }}
+                                    {% for error in detalle_form.descuento.errors %}
+                                        <div class="invalid-feedback d-block">{{ error }}</div>
+                                    {% endfor %}
+                                </td>
+                                <td class="text-end font-monospace" data-importe>—</td>
+                                <td class="text-center">
+                                    {% if detalle_form.DELETE %}
+                                        <div class="form-check d-flex justify-content-center">
+                                            {{ detalle_form.DELETE }}
+                                        </div>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <div class="card-body border-top">
+                {% if formset.non_form_errors %}
+                    <div class="alert alert-danger mb-0">{{ formset.non_form_errors }}</div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mt-4">
+            <div class="text-body-secondary small">
+                El impuesto y el total se calculan automáticamente al guardar.
+            </div>
+            <div class="d-flex gap-2">
+                <a href="{{ cancel_url }}" class="btn btn-outline-secondary">Cancelar</a>
+                <button type="submit" class="btn btn-primary">
+                    {% if object %}Guardar cambios{% else %}Crear venta{% endif %}
+                </button>
+            </div>
+        </div>
+    </form>
+
+    {{ precios_json|json_script:"precios" }}
+{% endblock %}
+
+{% block extra_js %}
+    <script>
+        (function () {
+            const precios = JSON.parse(document.getElementById("precios").textContent);
+
+            function recalcular(row) {
+                const cantidad = parseFloat(row.querySelector('[name$="-cantidad"]').value) || 0;
+                const precio = parseFloat(row.querySelector('[name$="-precio_unitario"]').value) || 0;
+                const descuento = parseFloat(row.querySelector('[name$="-descuento"]').value) || 0;
+                const celda = row.querySelector("[data-importe]");
+                if (celda) {
+                    const importe = Math.max(cantidad * precio - descuento, 0);
+                    celda.textContent = "$" + importe.toFixed(2);
+                }
+            }
+
+            document.querySelectorAll("[data-detalle-row]").forEach(function (row) {
+                const producto = row.querySelector('[name$="-producto"]');
+                const precioInput = row.querySelector('[name$="-precio_unitario"]');
+
+                if (producto) {
+                    producto.addEventListener("change", function () {
+                        if (producto.value && precios[producto.value] && precioInput) {
+                            precioInput.value = precios[producto.value];
+                        }
+                        recalcular(row);
+                    });
+                }
+
+                row.querySelectorAll("input").forEach(function (input) {
+                    input.addEventListener("input", function () {
+                        recalcular(row);
+                    });
+                });
+
+                recalcular(row);
+            });
+        })();
+    </script>
+{% endblock %}

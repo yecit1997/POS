@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+
+{% block title %}{{ producto.nombre }} | POS{% endblock %}
+
+{% block content %}
+    {% url 'product:update' producto.pk as edit_url %}
+    {% include "components/page_header.html" with title=producto.nombre subtitle=producto.sku action_url=edit_url action_label="Editar producto" %}
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-white py-3">
+                    <h2 class="h6 mb-0">Información</h2>
+                </div>
+                <div class="card-body">
+                    <dl class="row mb-0">
+                        <dt class="col-sm-4 text-body-secondary">Categoría</dt>
+                        <dd class="col-sm-8">{{ producto.categoria.nombre }}</dd>
+                        <dt class="col-sm-4 text-body-secondary">Unidad</dt>
+                        <dd class="col-sm-8">{{ producto.unidad_medida }}</dd>
+                        <dt class="col-sm-4 text-body-secondary">Código de barras</dt>
+                        <dd class="col-sm-8">{{ producto.codigo_barras|default:"—" }}</dd>
+                        <dt class="col-sm-4 text-body-secondary">Precio de venta</dt>
+                        <dd class="col-sm-8">${{ producto.precio_venta|floatformat:2 }}</dd>
+                        <dt class="col-sm-4 text-body-secondary">Costo</dt>
+                        <dd class="col-sm-8">${{ producto.costo|floatformat:2 }}</dd>
+                        <dt class="col-sm-4 text-body-secondary">Margen</dt>
+                        <dd class="col-sm-8">{{ producto.margen_porcentaje|floatformat:2 }} %</dd>
+                        <dt class="col-sm-4 text-body-secondary">Impuesto</dt>
+                        <dd class="col-sm-8">{{ producto.impuesto|default:"Sin impuesto" }}</dd>
+                        <dt class="col-sm-4 text-body-secondary">Stock mínimo</dt>
+                        <dd class="col-sm-8">{{ producto.stock_minimo|floatformat:3 }}</dd>
+                        <dt class="col-sm-4 text-body-secondary">Estado</dt>
+                        <dd class="col-sm-8">
+                            {% if producto.activo %}
+                                <span class="badge text-bg-success">Activo</span>
+                            {% else %}
+                                <span class="badge text-bg-secondary">Inactivo</span>
+                            {% endif %}
+                        </dd>
+                        <dt class="col-sm-4 text-body-secondary">Descripción</dt>
+                        <dd class="col-sm-8">{{ producto.descripcion|linebreaksbr|default:"—" }}</dd>
+                    </dl>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-white py-3">
+                    <h2 class="h6 mb-0">Existencias por sucursal</h2>
+                </div>
+                {% if producto.controlar_stock %}
+                    <ul class="list-group list-group-flush">
+                        {% for existencia in existencias %}
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                <span>{{ existencia.sucursal.nombre }}</span>
+                                <span class="badge {% if existencia.bajo_minimo %}text-bg-warning{% else %}text-bg-light border text-dark{% endif %}">
+                                    {{ existencia.cantidad|floatformat:3 }} {{ producto.unidad_medida.abreviatura }}
+                                </span>
+                            </li>
+                        {% empty %}
+                            <li class="list-group-item text-body-secondary">Sin existencias registradas.</li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <div class="card-body text-body-secondary">
+                        Este producto no controla inventario.
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm mt-4">
+        <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+            <h2 class="h6 mb-0">Movimientos recientes</h2>
+            {% if user.puede_gestionar_inventario %}
+                <a href="{% url 'inventory:movimientos' %}?producto={{ producto.pk }}" class="small">Ver todos</a>
+            {% endif %}
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th scope="col">Fecha</th>
+                        <th scope="col">Sucursal</th>
+                        <th scope="col">Tipo</th>
+                        <th scope="col" class="text-end">Cantidad</th>
+                        <th scope="col" class="text-end">Resultante</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for movimiento in movimientos %}
+                        <tr>
+                            <td>{{ movimiento.creado_en|date:"d/m/Y H:i" }}</td>
+                            <td>{{ movimiento.sucursal.nombre }}</td>
+                            <td>{{ movimiento.get_tipo_display }}</td>
+                            <td class="text-end">{{ movimiento.cantidad|floatformat:3 }}</td>
+                            <td class="text-end">{{ movimiento.existencia_resultante|floatformat:3 }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="5" class="text-center text-body-secondary py-4">Sin movimientos.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="mt-4">
+        <a href="{% url 'product:list' %}" class="btn btn-outline-secondary">Volver al catálogo</a>
+    </div>
+{% endblock %}

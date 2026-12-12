@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block title %}Impuestos | POS{% endblock %}
+
+{% block content %}
+    {% url 'product:impuesto_create' as create_url %}
+    {% include "components/page_header.html" with title="Impuestos" subtitle="Tasas aplicables a los productos." action_url=create_url action_label="Nuevo impuesto" %}
+
+    {% if impuestos %}
+        <div class="card border-0 shadow-sm">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th scope="col">Impuesto</th>
+                            <th scope="col" class="text-end">Tasa</th>
+                            <th scope="col">Incluido en precio</th>
+                            <th scope="col">Estado</th>
+                            <th scope="col" class="text-end">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for impuesto in impuestos %}
+                            <tr>
+                                <td class="fw-semibold">{{ impuesto.nombre }}</td>
+                                <td class="text-end">{{ impuesto.porcentaje|floatformat:2 }} %</td>
+                                <td>{{ impuesto.incluido_en_precio|yesno:"Sí,No" }}</td>
+                                <td>
+                                    {% if impuesto.activo %}
+                                        <span class="badge text-bg-success">Activo</span>
+                                    {% else %}
+                                        <span class="badge text-bg-secondary">Inactivo</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-end">
+                                    <a href="{% url 'product:impuesto_update' impuesto.pk %}" class="btn btn-sm btn-outline-primary">Editar</a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    {% else %}
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                {% include "components/empty_state.html" with title="No hay impuestos" message="Crea el primer impuesto si tus precios lo requieren." action_url=create_url action_label="Nuevo impuesto" %}
+            </div>
+        </div>
+    {% endif %}
+
+    <div class="mt-4">
+        <a href="{% url 'product:list' %}" class="btn btn-outline-secondary">Volver al catálogo</a>
+    </div>
+{% endblock %}

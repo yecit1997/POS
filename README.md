@@ -73,19 +73,17 @@ Consulta `.env.example` para el resto de variables.
 
 ```text
 apps/
-├── users/
-│   ├── templates/users/       # Templates con namespace de la app
-│   │   └── partials/
-│   ├── tests/
-│   ├── admin.py
-│   ├── forms.py
-│   ├── middleware.py
-│   ├── models.py
-│   ├── urls.py
-│   └── views.py
-└── product/
+├── users/          # Usuarios, autenticación y permisos
+├── organization/   # Sucursales
+├── product/        # Catálogo: categorías, unidades, impuestos y productos
+├── inventory/      # Existencias y movimientos de inventario
+├── customers/      # Clientes
+├── sales/          # Ventas, detalles y pagos
+├── purchases/      # Proveedores, compras y detalles
+└── cash/           # Sesiones y movimientos de caja
 core/
 ├── settings/
+├── validators.py
 └── urls.py
 templates/
 ├── base.html
@@ -106,8 +104,72 @@ viven en `templates/components/`.
 - La baja de usuarios es lógica: se conserva el historial y se registra
   `fecha_baja` y `motivo_baja`.
 
+## Dominio del POS
+
+El proyecto está separado por responsabilidades para que el POS de una tienda
+pequeña pueda crecer sin mezclar catálogo, inventario, ventas y caja.
+
+### Organización
+
+- `organization.Sucursal`: tienda o punto de venta. Un negocio puede empezar
+  con una sola sucursal y agregar más sin cambiar el esquema.
+- `users.Usuario.sucursal`: `ForeignKey` a `Sucursal` (opcional). Sustituye al
+  antiguo campo de texto; la migración `users.0004` convierte los valores
+  existentes en registros de `Sucursal`.
+
+### Catálogo
+
+- `product.Categoria`: jerárquica mediante `categoria_padre` (con validación
+  para evitar ciclos).
+- `product.UnidadMedida`: pieza, kilogramo, litro, etc.
+- `product.Impuesto`: tasa y bandera `incluido_en_precio`.
+- `product.Producto`: SKU y código de barras únicos, precios, costo, stock
+  mínimo, control de inventario e imagen.
+
+### Inventario
+
+- `inventory.Existencia`: cantidad actual por producto y sucursal. La pareja
+  producto/sucursal es única.
+- `inventory.MovimientoInventario`: kardex inmutable. `cantidad` es firmada
+  (positiva para entradas, negativa para salidas) y `registrar()` actualiza la
+  existencia dentro de una transacción.
+
+### Clientes y ventas
+
+- `customers.Cliente`: datos de contacto y documento único opcional.
+- `sales.Venta`: folio automático por sucursal, cliente opcional, vendedor y
+  estado. Los totales se recalculan desde sus líneas.
+- `sales.DetalleVenta`: guarda una copia de la descripción, el precio y la tasa
+  de impuesto, de modo que editar el catálogo no altera tickets históricos.
+  Soporta precios con impuesto incluido o agregado.
+- `sales.Pago`: una venta admite varios pagos y métodos. `total_pagado` y
+  `saldo_pendiente` se calculan en el modelo.
+
+### Compras y caja
+
+- `purchases.Proveedor`, `purchases.Compra` y `purchases.DetalleCompra`: compras
+  a proveedores con folio y totales calculados.
+- `cash.SesionCaja`: turno de caja por sucursal. Solo puede existir una sesión
+  abierta por sucursal; `cerrar()` calcula el monto esperado y la diferencia.
+- `cash.MovimientoCaja`: entradas y salidas de efectivo; `monto` es firmado y
+  puede vincularse a una venta.
+
+### Relaciones principales
+
+```text
+Sucursal 1─N Usuario, Existencia, MovimientoInventario, Venta, Compra, SesionCaja
+Categoría / UnidadMedida / Impuesto 1─N Producto
+Producto 1─N Existencia, MovimientoInventario, DetalleVenta, DetalleCompra
+Cliente 1─N Venta
+Venta 1─N DetalleVenta, Pago, MovimientoCaja
+Compra 1─N DetalleCompra
+SesionCaja 1─N MovimientoCaja
+```
+
 ## Funcionalidad incluida
 
+- Panel de control con ventas del día, estado de caja, stock bajo y accesos
+  rápidos.
 - Gestión de usuarios (alta, consulta, edición y baja lógica) con búsqueda,
   filtros y paginación.
 - Perfil del usuario autenticado.
@@ -116,6 +178,37 @@ viven en `templates/components/`.
 - Cambio de contraseña forzado mediante `debe_cambiar_password`.
 - Baja lógica de usuarios (sin borrado físico).
 - Administración de usuarios en el admin de Django.
+- CRUD de sucursales, productos, categorías, unidades de medida, impuestos,
+  clientes y proveedores.
+- Inventario con existencias por sucursal, filtro de stock bajo y kardex de
+  movimientos manuales.
+- Punto de venta: alta de venta con varias líneas, cobro parcial o total,
+  confirmación con descuento de inventario y movimiento de caja automático, y
+  cancelación con reversión de stock y efectivo.
+- Compras: alta con varias líneas, recepción con incremento de inventario y
+  cancelación con reversión.
+- Caja: apertura por sucursal, movimientos de ingreso, retiro y gasto, cierre
+  con diferencia entre el sistema y el efectivo contado.
+- Folios automáticos de venta y compra.
+- Cálculo de impuestos incluidos o agregados por línea.
+- Kardex de inventario transaccional.
+- Sesiones de caja con cierre y cálculo de diferencias.
+
+## Rutas principales
+
+| Módulo | Ruta |
+| --- | --- |
+| Panel | `/` |
+| Usuarios | `/usuarios/` |
+| Sucursales | `/sucursales/` |
+| Catálogo | `/catalogo/` |
+| Inventario | `/inventario/` |
+| Clientes | `/clientes/` |
+| Ventas | `/ventas/` |
+| Compras | `/compras/` |
+| Proveedores | `/compras/proveedores/` |
+| Caja | `/caja/` |
+| Admin de Django | `/admin/` |
 
 ## Tests
 
@@ -150,9 +243,21 @@ Para desplegar se recomienda:
   proxy de confianza.
 - Un backend de correo real para recuperación de contraseña.
 
-## Notas
+## Notas y siguientes pasos
 
 - El proyecto es monolingüe en español; los textos se mantienen directamente
   en español.
-- `sucursal` es un campo de texto por ahora. Cuando el POS sea multi-sucursal,
-  conviene reemplazarlo por un modelo `Sucursal` con `ForeignKey`.
+- La capa de datos está separada por apps y tanto el admin como la interfaz
+  pública permiten operar el negocio de punta a punta.
+- Las reglas transaccionales viven en servicios (`apps/sales/services.py` y
+  `apps/purchases/services.py`) para no duplicar lógica entre vistas y admin:
+  descuento de inventario al confirmar una venta, reversión al cancelarla,
+  incremento de existencias al recibir una compra y movimiento de caja por
+  ventas en efectivo.
+- Próximas mejoras sugeridas:
+  - lectura de código de barras y búsqueda rápida en la pantalla de venta;
+  - reportes de ventas por período, producto y sucursal;
+  - impresión térmica de tickets;
+  - devoluciones parciales;
+  - CI, servidor de aplicación, proxy y respaldos de base de datos para
+    producción.

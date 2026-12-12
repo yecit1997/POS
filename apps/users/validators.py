@@ -1,13 +1,10 @@
-from django.core.exceptions import ValidationError
-from django.utils.translation import gettext_lazy as _
+"""Backwards-compatible re-export.
 
-MAX_IMAGE_SIZE = 5 * 1024 * 1024  # 5 MB
+The validator now lives in :mod:`core.validators`, but migration ``0002``
+references this module path. Keeping the re-export avoids rewriting an
+already-applied migration.
+"""
 
+from core.validators import MAX_IMAGE_SIZE, validate_image_size
 
-def validate_image_size(value):
-    """Reject profile images larger than the allowed limit."""
-    if value and value.size > MAX_IMAGE_SIZE:
-        raise ValidationError(
-            _("La imagen no puede superar los 5 MB."),
-            code="image_too_large",
-        )
+__all__ = ["MAX_IMAGE_SIZE", "validate_image_size"]

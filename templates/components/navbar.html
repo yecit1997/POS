@@ -1,8 +1,6 @@
 <nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
-    <div class="container">
-        <a class="navbar-brand fw-semibold" href="{% if user.is_authenticated %}{% url 'users:perfil' %}{% else %}{% url 'users:login' %}{% endif %}">
-            POS
-        </a>
+    <div class="container-fluid px-lg-4">
+        <a class="navbar-brand fw-semibold" href="{% url 'home' %}">POS</a>
 
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
                 aria-controls="mainNav" aria-expanded="false" aria-label="Mostrar navegación">
@@ -11,12 +9,59 @@
 
         <div class="collapse navbar-collapse" id="mainNav">
             <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-                {% if user.is_authenticated and user.puede_gestionar_usuarios %}
+                {% if user.is_authenticated %}
                     <li class="nav-item">
-                        <a class="nav-link {% if request.resolver_match.view_name == 'users:list' %}active{% endif %}"
-                           href="{% url 'users:list' %}"
-                           {% if request.resolver_match.view_name == 'users:list' %}aria-current="page"{% endif %}>Usuarios</a>
+                        <a class="nav-link {% if request.resolver_match.view_name == 'home' %}active{% endif %}"
+                           href="{% url 'home' %}">Panel</a>
                     </li>
+                    {% if user.puede_vender %}
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.resolver_match.namespace == 'sales' %}active{% endif %}"
+                               href="{% url 'sales:list' %}">Ventas</a>
+                        </li>
+                    {% endif %}
+                    {% if user.puede_gestionar_catalogo %}
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.resolver_match.namespace == 'product' %}active{% endif %}"
+                               href="{% url 'product:list' %}">Catálogo</a>
+                        </li>
+                    {% endif %}
+                    {% if user.puede_gestionar_inventario %}
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.resolver_match.namespace == 'inventory' %}active{% endif %}"
+                               href="{% url 'inventory:existencias' %}">Inventario</a>
+                        </li>
+                    {% endif %}
+                    {% if user.puede_gestionar_clientes %}
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.resolver_match.namespace == 'customers' %}active{% endif %}"
+                               href="{% url 'customers:list' %}">Clientes</a>
+                        </li>
+                    {% endif %}
+                    {% if user.puede_gestionar_compras %}
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.resolver_match.namespace == 'purchases' %}active{% endif %}"
+                               href="{% url 'purchases:list' %}">Compras</a>
+                        </li>
+                    {% endif %}
+                    {% if user.puede_gestionar_caja %}
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.resolver_match.namespace == 'cash' %}active{% endif %}"
+                               href="{% url 'cash:list' %}">Caja</a>
+                        </li>
+                    {% endif %}
+                    {% if user.puede_gestionar_usuarios %}
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.resolver_match.namespace == 'users' %}active{% endif %}"
+                               href="{% url 'users:list' %}">Usuarios</a>
+                        </li>
+                    {% endif %}
+                    {% if user.puede_gestionar_sucursales %}
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.resolver_match.namespace == 'organization' %}active{% endif %}"
+                               href="{% url 'organization:list' %}">Sucursales</a>
+                        </li>
+                    {% endif %}
                 {% endif %}
             </ul>
 

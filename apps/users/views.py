@@ -216,9 +216,7 @@ class UsuarioLoginView(LoginView):
         redirect_to = self.get_redirect_url()
         if redirect_to:
             return redirect_to
-        if self.request.user.puede_gestionar_usuarios:
-            return reverse("users:list")
-        return reverse("users:perfil")
+        return reverse("home")
 
 
 class UsuarioLogoutView(LogoutView):

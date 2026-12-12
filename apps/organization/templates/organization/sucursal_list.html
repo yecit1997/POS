@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block title %}Sucursales | POS{% endblock %}
+
+{% block content %}
+    {% url 'organization:create' as create_url %}
+    {% include "components/page_header.html" with title="Sucursales" subtitle="Tiendas y puntos de venta del negocio." action_url=create_url action_label="Nueva sucursal" %}
+
+    <form method="get" class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+            <div class="row g-3 align-items-end">
+                <div class="col-lg-6">
+                    <label for="q" class="form-label">Buscar</label>
+                    <input type="search" class="form-control" id="q" name="q" value="{{ filtros.q }}"
+                           placeholder="Código, nombre, encargado o teléfono">
+                </div>
+                <div class="col-sm-6 col-lg-4">
+                    <label for="activa" class="form-label">Estado</label>
+                    <select class="form-select" id="activa" name="activa">
+                        <option value="">Todas</option>
+                        <option value="1" {% if filtros.activa == "1" %}selected{% endif %}>Activas</option>
+                        <option value="0" {% if filtros.activa == "0" %}selected{% endif %}>Inactivas</option>
+                    </select>
+                </div>
+                <div class="col-lg-2 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary flex-grow-1">Filtrar</button>
+                    <a href="{% url 'organization:list' %}" class="btn btn-outline-secondary">Limpiar</a>
+                </div>
+            </div>
+        </div>
+    </form>
+
+    {% if sucursales %}
+        <div class="card border-0 shadow-sm">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th scope="col">Código</th>
+                            <th scope="col">Sucursal</th>
+                            <th scope="col">Encargado</th>
+                            <th scope="col">Teléfono</th>
+                            <th scope="col">Estado</th>
+                            <th scope="col" class="text-end">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for sucursal in sucursales %}
+                            <tr>
+                                <td class="fw-semibold">{{ sucursal.codigo }}</td>
+                                <td>
+                                    {{ sucursal.nombre }}
+                                    {% if sucursal.direccion %}
+                                        <div class="small text-body-secondary">{{ sucursal.direccion }}</div>
+                                    {% endif %}
+                                </td>
+                                <td>{{ sucursal.encargado|default:"—" }}</td>
+                                <td>{{ sucursal.telefono|default:"—" }}</td>
+                                <td>
+                                    {% if sucursal.activa %}
+                                        <span class="badge text-bg-success">Activa</span>
+                                    {% else %}
+                                        <span class="badge text-bg-secondary">Inactiva</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-end">
+                                    <a href="{% url 'organization:update' sucursal.pk %}" class="btn btn-sm btn-outline-primary">Editar</a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% include "components/pagination.html" %}
+    {% else %}
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                {% include "components/empty_state.html" with title="No hay sucursales" message="Crea la primera sucursal para empezar a operar." action_url=create_url action_label="Nueva sucursal" %}
+            </div>
+        </div>
+    {% endif %}
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% load django_bootstrap5 %}
+
+{% block title %}Registrar pago | POS{% endblock %}
+
+{% block content %}
+    {% include "components/page_header.html" with title="Registrar pago" subtitle=venta.folio %}
+
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <span class="text-body-secondary">Total de la venta</span>
+                        <span>${{ venta.total|floatformat:2 }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span class="text-body-secondary">Pagado</span>
+                        <span>${{ venta.total_pagado|floatformat:2 }}</span>
+                    </div>
+                    <hr>
+                    <div class="d-flex justify-content-between fw-semibold">
+                        <span>Saldo pendiente</span>
+                        <span>${{ saldo|floatformat:2 }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+                        {% bootstrap_form_errors form %}
+                        {% bootstrap_form form %}
+                        <div class="form-text mb-3">
+                            Registra el monto que cubre la venta. Si el cliente entrega más
+                            efectivo, captura el cambio entregado.
+                        </div>
+                        {% url 'sales:detail' venta.pk as cancel_url %}
+                        {% include "components/form_actions.html" with cancel_url=cancel_url submit_label="Registrar pago" %}
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

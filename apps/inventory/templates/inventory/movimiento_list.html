@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block title %}Movimientos de inventario | POS{% endblock %}
+
+{% block content %}
+    {% url 'inventory:movimiento_create' as create_url %}
+    {% include "components/page_header.html" with title="Kardex" subtitle="Historial de entradas, salidas y ajustes." action_url=create_url action_label="Registrar movimiento" %}
+
+    <form method="get" class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+            <div class="row g-3 align-items-end">
+                <div class="col-lg-4">
+                    <label for="q" class="form-label">Buscar</label>
+                    <input type="search" class="form-control" id="q" name="q" value="{{ filtros.q }}"
+                           placeholder="Producto, SKU o referencia">
+                </div>
+                <div class="col-sm-6 col-lg-3">
+                    <label for="tipo" class="form-label">Tipo</label>
+                    <select class="form-select" id="tipo" name="tipo">
+                        <option value="">Todos</option>
+                        {% for tipo_value, tipo_label in tipos %}
+                            <option value="{{ tipo_value }}" {% if filtros.tipo == tipo_value %}selected{% endif %}>{{ tipo_label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-sm-6 col-lg-3">
+                    <label for="sucursal" class="form-label">Sucursal</label>
+                    <select class="form-select" id="sucursal" name="sucursal">
+                        <option value="">Todas</option>
+                        {% for sucursal in sucursales %}
+                            <option value="{{ sucursal.pk }}" {% if filtros.sucursal == sucursal.pk|stringformat:"s" %}selected{% endif %}>{{ sucursal.nombre }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-lg-2 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary flex-grow-1">Filtrar</button>
+                    <a href="{% url 'inventory:movimientos' %}" class="btn btn-outline-secondary">Limpiar</a>
+                </div>
+            </div>
+        </div>
+    </form>
+
+    {% if movimientos %}
+        <div class="card border-0 shadow-sm">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th scope="col">Fecha</th>
+                            <th scope="col">Producto</th>
+                            <th scope="col">Sucursal</th>
+                            <th scope="col">Tipo</th>
+                            <th scope="col" class="text-end">Cantidad</th>
+                            <th scope="col" class="text-end">Resultante</th>
+                            <th scope="col">Referencia</th>
+                            <th scope="col">Usuario</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for movimiento in movimientos %}
+                            <tr>
+                                <td class="small">{{ movimiento.creado_en|date:"d/m/Y H:i" }}</td>
+                                <td>
+                                    <a href="{% url 'product:detail' movimiento.producto.pk %}" class="text-decoration-none">{{ movimiento.producto.nombre }}</a>
+                                    <div class="small text-body-secondary">{{ movimiento.producto.sku }}</div>
+                                </td>
+                                <td>{{ movimiento.sucursal.nombre }}</td>
+                                <td>{{ movimiento.get_tipo_display }}</td>
+                                <td class="text-end {% if movimiento.cantidad < 0 %}text-danger{% else %}text-success{% endif %}">
+                                    {{ movimiento.cantidad|floatformat:3 }}
+                                </td>
+                                <td class="text-end">{{ movimiento.existencia_resultante|floatformat:3 }}</td>
+                                <td class="small">{{ movimiento.referencia|default:"—" }}</td>
+                                <td class="small">{{ movimiento.usuario|default:"Sistema" }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% include "components/pagination.html" %}
+    {% else %}
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                {% include "components/empty_state.html" with title="Sin movimientos" message="Aún no se han registrado movimientos de inventario." action_url=create_url action_label="Registrar movimiento" %}
+            </div>
+        </div>
+    {% endif %}
+{% endblock %}

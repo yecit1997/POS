@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% load django_bootstrap5 %}
+
+{% block title %}{% if object %}Editar sucursal{% else %}Nueva sucursal{% endif %} | POS{% endblock %}
+
+{% block content %}
+    {% if object %}
+        {% url 'organization:list' as cancel_url %}
+        {% include "components/page_header.html" with title="Editar sucursal" subtitle=object.nombre %}
+    {% else %}
+        {% url 'organization:list' as cancel_url %}
+        {% include "components/page_header.html" with title="Nueva sucursal" subtitle="Registra una tienda o punto de venta." %}
+    {% endif %}
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+                        {% bootstrap_form_errors form %}
+                        {% bootstrap_form form %}
+                        {% include "components/form_actions.html" with cancel_url=cancel_url submit_label=submit_label %}
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

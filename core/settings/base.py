@@ -49,8 +49,14 @@ THIRD_PARTY_APPS: list[str] = [
 ]
 
 LOCAL_APPS: list[str] = [
+    "apps.organization",
     "apps.users",
     "apps.product",
+    "apps.inventory",
+    "apps.customers",
+    "apps.sales",
+    "apps.purchases",
+    "apps.cash",
 ]
 
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
@@ -60,7 +66,7 @@ INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
 # ---------------------------------------------------------------------------
 AUTH_USER_MODEL = "users.Usuario"
 LOGIN_URL = "users:login"
-LOGIN_REDIRECT_URL = "users:perfil"
+LOGIN_REDIRECT_URL = "home"
 LOGOUT_REDIRECT_URL = "users:login"
 
 # Force users with ``debe_cambiar_password=True`` to change it before using

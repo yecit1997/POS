@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+
+{% block title %}Panel | POS{% endblock %}
+
+{% block content %}
+    {% include "components/page_header.html" with title="Panel de control" subtitle="Resumen operativo de la tienda." %}
+
+    <div class="row g-3 mb-4">
+        <div class="col-sm-6 col-xl-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-body-secondary small text-uppercase">Ventas de hoy</div>
+                    <div class="display-6 fw-semibold">${{ ventas_hoy_total|floatformat:2 }}</div>
+                    <div class="small text-body-secondary">{{ ventas_hoy_cantidad }} ticket{{ ventas_hoy_cantidad|pluralize }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-body-secondary small text-uppercase">Caja</div>
+                    {% if sesion_caja %}
+                        <div class="h4 mt-2 mb-1">Abierta</div>
+                        <div class="small text-body-secondary">
+                            Por {{ sesion_caja.abierta_por.nombre_completo }}
+                        </div>
+                        <a href="{% url 'cash:detail' sesion_caja.pk %}" class="stretched-link"></a>
+                    {% else %}
+                        <div class="h4 mt-2 mb-1">Cerrada</div>
+                        <div class="small text-body-secondary">Abre una caja para cobrar en efectivo.</div>
+                        <a href="{% url 'cash:create' %}" class="stretched-link"></a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-body-secondary small text-uppercase">Productos activos</div>
+                    <div class="display-6 fw-semibold">{{ productos_activos }}</div>
+                    <a href="{% url 'product:list' %}" class="small">Ver catálogo</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-body-secondary small text-uppercase">Clientes activos</div>
+                    <div class="display-6 fw-semibold">{{ clientes_activos }}</div>
+                    <a href="{% url 'customers:list' %}" class="small">Ver clientes</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                    <h2 class="h6 mb-0">Ventas recientes</h2>
+                    <a href="{% url 'sales:list' %}" class="small">Ver todas</a>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th scope="col">Folio</th>
+                                <th scope="col">Cliente</th>
+                                <th scope="col">Estado</th>
+                                <th scope="col" class="text-end">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for venta in ventas_recientes %}
+                                <tr>
+                                    <td><a href="{% url 'sales:detail' venta.pk %}">{{ venta.folio }}</a></td>
+                                    <td>{{ venta.cliente|default:"Público general" }}</td>
+                                    <td>
+                                        <span class="badge {% if venta.estado == 'pagada' %}text-bg-success{% elif venta.estado == 'cancelada' %}text-bg-danger{% else %}text-bg-secondary{% endif %}">
+                                            {{ venta.get_estado_display }}
+                                        </span>
+                                    </td>
+                                    <td class="text-end">${{ venta.total|floatformat:2 }}</td>
+                                </tr>
+                            {% empty %}
+                                <tr>
+                                    <td colspan="4" class="text-center text-body-secondary py-4">
+                                        Todavía no hay ventas.
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                    <h2 class="h6 mb-0">Stock bajo</h2>
+                    <a href="{% url 'inventory:existencias' %}" class="small">Ver inventario</a>
+                </div>
+                <ul class="list-group list-group-flush">
+                    {% for existencia in existencias_bajas %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="fw-semibold">{{ existencia.producto.nombre }}</div>
+                                <div class="small text-body-secondary">{{ existencia.sucursal.nombre }}</div>
+                            </div>
+                            <span class="badge text-bg-warning">{{ existencia.cantidad|floatformat:3 }}</span>
+                        </li>
+                    {% empty %}
+                        <li class="list-group-item text-center text-body-secondary py-4">
+                            Todo el stock está por encima del mínimo.
+                        </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2 mt-4">
+        {% if user.puede_vender %}
+            <a href="{% url 'sales:create' %}" class="btn btn-primary">Nueva venta</a>
+        {% endif %}
+        {% if user.puede_gestionar_caja %}
+            <a href="{% url 'cash:create' %}" class="btn btn-outline-primary">Abrir caja</a>
+        {% endif %}
+        {% if user.puede_gestionar_compras %}
+            <a href="{% url 'purchases:create' %}" class="btn btn-outline-primary">Registrar compra</a>
+        {% endif %}
+        {% if user.puede_gestionar_catalogo %}
+            <a href="{% url 'product:create' %}" class="btn btn-outline-secondary">Nuevo producto</a>
+        {% endif %}
+    </div>
+{% endblock %}

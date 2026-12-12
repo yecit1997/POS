@@ -40,7 +40,6 @@ class UsuarioFormTests(TestCase):
                 "codigo_empleado": "EMP-001",
                 "documento_identidad": "",
                 "fecha_ingreso": "",
-                "sucursal": "Centro",
                 "debe_cambiar_password": "",
                 "notas": "",
                 "password1": "ClaveSegura123",

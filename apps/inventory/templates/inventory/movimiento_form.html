@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% load django_bootstrap5 %}
+
+{% block title %}Registrar movimiento | POS{% endblock %}
+
+{% block content %}
+    {% url 'inventory:movimientos' as cancel_url %}
+    {% include "components/page_header.html" with title="Registrar movimiento" subtitle="Entrada, salida, merma o ajuste de existencias." %}
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <div class="alert alert-info small">
+                        Las entradas suman stock. Las salidas y mermas restan. Los ajustes aceptan
+                        cantidades positivas o negativas para corregir diferencias.
+                    </div>
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+                        {% bootstrap_form_errors form %}
+                        {% bootstrap_form form %}
+                        {% include "components/form_actions.html" with cancel_url=cancel_url submit_label="Registrar movimiento" %}
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

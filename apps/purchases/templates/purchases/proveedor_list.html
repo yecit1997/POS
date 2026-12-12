@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block title %}Proveedores | POS{% endblock %}
+
+{% block content %}
+    {% url 'purchases:proveedor_create' as create_url %}
+    {% include "components/page_header.html" with title="Proveedores" subtitle="Empresas que abastecen la tienda." action_url=create_url action_label="Nuevo proveedor" %}
+
+    <form method="get" class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+            <div class="row g-3 align-items-end">
+                <div class="col-lg-6">
+                    <label for="q" class="form-label">Buscar</label>
+                    <input type="search" class="form-control" id="q" name="q" value="{{ filtros.q }}"
+                           placeholder="Nombre, RFC, contacto o teléfono">
+                </div>
+                <div class="col-sm-6 col-lg-4">
+                    <label for="estado" class="form-label">Estado</label>
+                    <select class="form-select" id="estado" name="estado">
+                        <option value="">Todos</option>
+                        <option value="activo" {% if filtros.estado == "activo" %}selected{% endif %}>Activos</option>
+                        <option value="inactivo" {% if filtros.estado == "inactivo" %}selected{% endif %}>Inactivos</option>
+                    </select>
+                </div>
+                <div class="col-lg-2 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary flex-grow-1">Filtrar</button>
+                    <a href="{% url 'purchases:proveedores' %}" class="btn btn-outline-secondary">Limpiar</a>
+                </div>
+            </div>
+        </div>
+    </form>
+
+    {% if proveedores %}
+        <div class="card border-0 shadow-sm">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th scope="col">Proveedor</th>
+                            <th scope="col">RFC</th>
+                            <th scope="col">Contacto</th>
+                            <th scope="col">Teléfono</th>
+                            <th scope="col">Estado</th>
+                            <th scope="col" class="text-end">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for proveedor in proveedores %}
+                            <tr>
+                                <td class="fw-semibold">{{ proveedor.nombre }}</td>
+                                <td>{{ proveedor.rfc|default:"—" }}</td>
+                                <td>{{ proveedor.contacto|default:"—" }}</td>
+                                <td>{{ proveedor.telefono|default:"—" }}</td>
+                                <td>
+                                    {% if proveedor.activo %}
+                                        <span class="badge text-bg-success">Activo</span>
+                                    {% else %}
+                                        <span class="badge text-bg-secondary">Inactivo</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-end">
+                                    <a href="{% url 'purchases:proveedor_update' proveedor.pk %}" class="btn btn-sm btn-outline-primary">Editar</a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% include "components/pagination.html" %}
+    {% else %}
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                {% include "components/empty_state.html" with title="No hay proveedores" message="Registra el primer proveedor para cargar compras." action_url=create_url action_label="Nuevo proveedor" %}
+            </div>
+        </div>
+    {% endif %}
+
+    <div class="mt-4">
+        <a href="{% url 'purchases:list' %}" class="btn btn-outline-secondary">Volver a compras</a>
+    </div>
+{% endblock %}

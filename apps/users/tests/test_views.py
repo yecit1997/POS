@@ -44,7 +44,6 @@ class UsuarioViewTests(TestCase):
             "codigo_empleado": "EMP-100",
             "documento_identidad": "DOC-100",
             "fecha_ingreso": "2026-01-15",
-            "sucursal": "Centro",
             "debe_cambiar_password": "",
             "notas": "",
         }
@@ -157,21 +156,21 @@ class UsuarioViewTests(TestCase):
         self.assertEqual(self.cajero.motivo_baja, "Fin de contrato")
         self.assertFalse(self.cajero.is_active)
 
-    def test_login_de_admin_redirige_al_listado(self):
+    def test_login_de_admin_redirige_al_panel(self):
         response = self.client.post(
             reverse("users:login"),
             {"username": self.admin.correo, "password": "AdminPass123"},
         )
 
-        self.assertRedirects(response, reverse("users:list"))
+        self.assertRedirects(response, reverse("home"))
 
-    def test_login_de_cajero_redirige_al_perfil(self):
+    def test_login_de_cajero_redirige_al_panel(self):
         response = self.client.post(
             reverse("users:login"),
             {"username": self.cajero.correo, "password": "CajeroPass123"},
         )
 
-        self.assertRedirects(response, reverse("users:perfil"))
+        self.assertRedirects(response, reverse("home"))
 
     def test_login_con_cambio_pendiente_redirige_a_cambiarla(self):
         self.cajero.debe_cambiar_password = True
@@ -286,8 +285,16 @@ class UsuarioViewTests(TestCase):
         self.cajero.refresh_from_db()
         self.assertTrue(self.cajero.check_password("NuevaClave456!"))
 
-    def test_raiz_redirige_al_perfil(self):
+    def test_raiz_requiere_login(self):
         response = self.client.get("/")
 
         self.assertEqual(response.status_code, 302)
-        self.assertEqual(response.url, reverse("users:perfil"))
+        self.assertIn(reverse("users:login"), response.url)
+
+    def test_raiz_muestra_el_panel_autenticado(self):
+        self.client.force_login(self.admin)
+
+        response = self.client.get("/")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, "dashboard.html")

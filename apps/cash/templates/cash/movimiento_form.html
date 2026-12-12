@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% load django_bootstrap5 %}
+
+{% block title %}Movimiento de caja | POS{% endblock %}
+
+{% block content %}
+    {% include "components/page_header.html" with title="Movimiento de caja" subtitle=sesion.sucursal.nombre %}
+
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <div class="alert alert-info small">
+                        Los ingresos suman efectivo. Los retiros y gastos lo disminuyen.
+                    </div>
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+                        {% bootstrap_form_errors form %}
+                        {% bootstrap_form form %}
+                        {% url 'cash:detail' sesion.pk as cancel_url %}
+                        {% include "components/form_actions.html" with cancel_url=cancel_url submit_label="Registrar movimiento" %}
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

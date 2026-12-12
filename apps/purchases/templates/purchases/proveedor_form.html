@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% load django_bootstrap5 %}
+
+{% block title %}{% if object %}Editar proveedor{% else %}Nuevo proveedor{% endif %} | POS{% endblock %}
+
+{% block content %}
+    {% if object %}
+        {% include "components/page_header.html" with title="Editar proveedor" subtitle=object.nombre %}
+    {% else %}
+        {% include "components/page_header.html" with title="Nuevo proveedor" subtitle="Datos de la empresa que abastece la tienda." %}
+    {% endif %}
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+                        {% bootstrap_form_errors form %}
+                        {% bootstrap_form form %}
+                        {% url 'purchases:proveedores' as cancel_url %}
+                        {% include "components/form_actions.html" with cancel_url=cancel_url submit_label="Guardar proveedor" %}
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

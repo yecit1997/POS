@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% load django_bootstrap5 %}
+
+{% block title %}{% if object %}Editar cliente{% else %}Nuevo cliente{% endif %} | POS{% endblock %}
+
+{% block content %}
+    {% if object %}
+        {% url 'customers:detail' object.pk as cancel_url %}
+        {% include "components/page_header.html" with title="Editar cliente" subtitle=object.nombre_completo %}
+    {% else %}
+        {% url 'customers:list' as cancel_url %}
+        {% include "components/page_header.html" with title="Nuevo cliente" subtitle="Registra los datos de contacto del cliente." %}
+    {% endif %}
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+                        {% bootstrap_form_errors form %}
+                        {% bootstrap_form form %}
+                        {% include "components/form_actions.html" with cancel_url=cancel_url submit_label="Guardar cliente" %}
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

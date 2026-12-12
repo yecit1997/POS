@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% load django_bootstrap5 %}
+
+{% block title %}{% if object %}Editar compra{% else %}Nueva compra{% endif %} | POS{% endblock %}
+
+{% block content %}
+    {% if object %}
+        {% url 'purchases:detail' object.pk as cancel_url %}
+        {% include "components/page_header.html" with title="Editar compra" subtitle=object.folio %}
+    {% else %}
+        {% url 'purchases:list' as cancel_url %}
+        {% include "components/page_header.html" with title="Nueva compra" subtitle="Registra los productos recibidos del proveedor." %}
+    {% endif %}
+
+    <form method="post">
+        {% csrf_token %}
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body p-4">
+                {% bootstrap_form_errors form %}
+                {% bootstrap_form form %}
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white py-3">
+                <h2 class="h6 mb-0">Productos</h2>
+            </div>
+            {{ formset.management_form }}
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th scope="col" style="min-width: 16rem;">Producto</th>
+                            <th scope="col" style="min-width: 8rem;">Cantidad</th>
+                            <th scope="col" style="min-width: 9rem;">Costo unitario</th>
+                            <th scope="col" class="text-end">Subtotal</th>
+                            <th scope="col" class="text-center">Quitar</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for detalle_form in formset %}
+                            <tr data-detalle-row>
+                                <td>
+                                    {{ detalle_form.id }}
+                                    {{ detalle_form.producto }}
+                                    {% for error in detalle_form.producto.errors %}
+                                        <div class="invalid-feedback d-block">{{ error }}</div>
+                                    {% endfor %}
+                                </td>
+                                <td>
+                                    {{ detalle_form.cantidad }}
+                                    {% for error in detalle_form.cantidad.errors %}
+                                        <div class="invalid-feedback d-block">{{ error }}</div>
+                                    {% endfor %}
+                                </td>
+                                <td>
+                                    {{ detalle_form.costo_unitario }}
+                                    {% for error in detalle_form.costo_unitario.errors %}
+                                        <div class="invalid-feedback d-block">{{ error }}</div>
+                                    {% endfor %}
+                                </td>
+                                <td class="text-end font-monospace" data-subtotal>—</td>
+                                <td class="text-center">
+                                    {% if detalle_form.DELETE %}
+                                        <div class="form-check d-flex justify-content-center">
+                                            {{ detalle_form.DELETE }}
+                                        </div>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <div class="card-body border-top">
+                {% if formset.non_form_errors %}
+                    <div class="alert alert-danger mb-0">{{ formset.non_form_errors }}</div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="d-flex flex-wrap justify-content-end gap-2 mt-4">
+            <a href="{{ cancel_url }}" class="btn btn-outline-secondary">Cancelar</a>
+            <button type="submit" class="btn btn-primary">
+                {% if object %}Guardar cambios{% else %}Crear compra{% endif %}
+            </button>
+        </div>
+    </form>
+
+    {{ costos_json|json_script:"costos" }}
+{% endblock %}
+
+{% block extra_js %}
+    <script>
+        (function () {
+            const costos = JSON.parse(document.getElementById("costos").textContent);
+
+            function recalcular(row) {
+                const cantidad = parseFloat(row.querySelector('[name$="-cantidad"]').value) || 0;
+                const costo = parseFloat(row.querySelector('[name$="-costo_unitario"]').value) || 0;
+                const celda = row.querySelector("[data-subtotal]");
+                if (celda) {
+                    celda.textContent = "$" + (cantidad * costo).toFixed(2);
+                }
+            }
+
+            document.querySelectorAll("[data-detalle-row]").forEach(function (row) {
+                const producto = row.querySelector('[name$="-producto"]');
+                const costoInput = row.querySelector('[name$="-costo_unitario"]');
+
+                if (producto) {
+                    producto.addEventListener("change", function () {
+                        if (producto.value && costos[producto.value] && costoInput) {
+                            costoInput.value = costos[producto.value];
+                        }
+                        recalcular(row);
+                    });
+                }
+
+                row.querySelectorAll("input").forEach(function (input) {
+                    input.addEventListener("input", function () {
+                        recalcular(row);
+                    });
+                });
+
+                recalcular(row);
+            });
+        })();
+    </script>
+{% endblock %}

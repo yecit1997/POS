@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block title %}Caja {{ sesion.sucursal.nombre }} | POS{% endblock %}
+
+{% block content %}
+    {% include "components/page_header.html" with title="Caja" subtitle=sesion.sucursal.nombre %}
+
+    <div class="row g-4">
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <dl class="row mb-0">
+                        <dt class="col-6 text-body-secondary">Estado</dt>
+                        <dd class="col-6 text-end">
+                            {% if sesion.esta_abierta %}
+                                <span class="badge text-bg-success">Abierta</span>
+                            {% else %}
+                                <span class="badge text-bg-secondary">Cerrada</span>
+                            {% endif %}
+                        </dd>
+                        <dt class="col-6 text-body-secondary">Apertura</dt>
+                        <dd class="col-6 text-end small">{{ sesion.abierta_en|date:"d/m/Y H:i" }}</dd>
+                        <dt class="col-6 text-body-secondary">Abrió</dt>
+                        <dd class="col-6 text-end small">{{ sesion.abierta_por.nombre_completo }}</dd>
+                        <dt class="col-6 text-body-secondary">Fondo inicial</dt>
+                        <dd class="col-6 text-end">${{ sesion.monto_apertura|floatformat:2 }}</dd>
+                        <dt class="col-6 text-body-secondary">Movimientos</dt>
+                        <dd class="col-6 text-end">${{ sesion.total_movimientos|floatformat:2 }}</dd>
+                        <dt class="col-6 text-body-secondary fw-semibold">Saldo sistema</dt>
+                        <dd class="col-6 text-end fw-semibold">${{ saldo_sistema|floatformat:2 }}</dd>
+                        {% if not sesion.esta_abierta %}
+                            <dt class="col-6 text-body-secondary">Contado</dt>
+                            <dd class="col-6 text-end">${{ sesion.monto_cierre_contado|floatformat:2 }}</dd>
+                            <dt class="col-6 text-body-secondary">Diferencia</dt>
+                            <dd class="col-6 text-end {% if sesion.diferencia < 0 %}text-danger{% else %}text-success{% endif %}">
+                                ${{ sesion.diferencia|floatformat:2 }}
+                            </dd>
+                            <dt class="col-6 text-body-secondary">Cerró</dt>
+                            <dd class="col-6 text-end small">
+                                {{ sesion.cerrada_por.nombre_completo|default:"—" }}
+                                <div class="text-body-secondary">{{ sesion.cerrada_en|date:"d/m/Y H:i" }}</div>
+                            </dd>
+                        {% endif %}
+                    </dl>
+                </div>
+            </div>
+
+            <div class="d-grid gap-2 mt-3">
+                {% if sesion.esta_abierta %}
+                    <a href="{% url 'cash:movimiento_create' sesion.pk %}" class="btn btn-primary">Registrar movimiento</a>
+                    <a href="{% url 'cash:close' sesion.pk %}" class="btn btn-outline-danger">Cerrar caja</a>
+                {% endif %}
+                <a href="{% url 'cash:list' %}" class="btn btn-outline-secondary">Volver al listado</a>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                    <h2 class="h6 mb-0">Movimientos</h2>
+                    {% if sesion.esta_abierta %}
+                        <a href="{% url 'cash:movimiento_create' sesion.pk %}" class="small">Agregar</a>
+                    {% endif %}
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th scope="col">Fecha</th>
+                                <th scope="col">Tipo</th>
+                                <th scope="col">Descripción</th>
+                                <th scope="col">Usuario</th>
+                                <th scope="col" class="text-end">Monto</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for movimiento in movimientos %}
+                                <tr>
+                                    <td class="small">{{ movimiento.creado_en|date:"d/m/Y H:i" }}</td>
+                                    <td>{{ movimiento.get_tipo_display }}</td>
+                                    <td>
+                                        {{ movimiento.descripcion|default:"—" }}
+                                        {% if movimiento.venta_id %}
+                                            <a href="{% url 'sales:detail' movimiento.venta_id %}" class="small">{{ movimiento.venta.folio }}</a>
+                                        {% endif %}
+                                    </td>
+                                    <td class="small">{{ movimiento.usuario.nombre_completo|default:"Sistema" }}</td>
+                                    <td class="text-end {% if movimiento.monto < 0 %}text-danger{% else %}text-success{% endif %}">
+                                        ${{ movimiento.monto|floatformat:2 }}
+                                    </td>
+                                </tr>
+                            {% empty %}
+                                <tr>
+                                    <td colspan="5" class="text-center text-body-secondary py-4">
+                                        Todavía no hay movimientos en esta caja.
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

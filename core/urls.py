@@ -9,16 +9,20 @@ from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
-from django.views.generic import RedirectView
+
+from .views import DashboardView
 
 urlpatterns = [
     path("admin/", admin.site.urls),
+    path("", DashboardView.as_view(), name="home"),
     path("usuarios/", include("apps.users.urls")),
-    path(
-        "",
-        RedirectView.as_view(pattern_name="users:perfil", permanent=False),
-        name="home",
-    ),
+    path("sucursales/", include("apps.organization.urls")),
+    path("catalogo/", include("apps.product.urls")),
+    path("inventario/", include("apps.inventory.urls")),
+    path("clientes/", include("apps.customers.urls")),
+    path("ventas/", include("apps.sales.urls")),
+    path("compras/", include("apps.purchases.urls")),
+    path("caja/", include("apps.cash.urls")),
 ]
 
 if settings.DEBUG:

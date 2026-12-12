@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% load django_bootstrap5 %}
+
+{% block title %}{% if object %}Editar producto{% else %}Nuevo producto{% endif %} | POS{% endblock %}
+
+{% block content %}
+    {% if object %}
+        {% url 'product:detail' object.pk as cancel_url %}
+        {% include "components/page_header.html" with title="Editar producto" subtitle=object.nombre %}
+    {% else %}
+        {% url 'product:list' as cancel_url %}
+        {% include "components/page_header.html" with title="Nuevo producto" subtitle="Registra un artículo del catálogo." %}
+    {% endif %}
+
+    <div class="row justify-content-center">
+        <div class="col-lg-10 col-xl-9">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <form method="post" enctype="multipart/form-data" novalidate>
+                        {% csrf_token %}
+                        {% bootstrap_form_errors form %}
+                        {% bootstrap_form form %}
+                        {% include "components/form_actions.html" with cancel_url=cancel_url submit_label=submit_label %}
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
